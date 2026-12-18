@@ -1,5 +1,7 @@
 # TOP
 
+[![CI](https://github.com/YayoGH/top-calendar/actions/workflows/ci.yml/badge.svg)](https://github.com/YayoGH/top-calendar/actions/workflows/ci.yml)
+
 Calendario de eventos y tareas. Next.js, TypeScript y Supabase.
 
 ## Puesta en marcha
