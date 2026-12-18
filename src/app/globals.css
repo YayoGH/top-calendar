@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #edf1f4;
+  --color-surface: #ffffff;
+  --color-ink: #14213d;
+  --color-muted: #56637a;
+  --color-line: #d5dde5;
+  --color-accent: #2748c8;
+  --color-now: #d4245c;
+  --font-sans: var(--font-familjen), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:bg-canvas disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-md bg-accent px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60;
+  }
+  /* Time already spent is hatched, so the top of what is left of the day stands out. */
+  .elapsed {
+    background: repeating-linear-gradient(135deg, #e3e9ee 0 2px, #f3f6f8 2px 8px);
+  }
+}
