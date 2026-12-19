@@ -9,9 +9,12 @@ const TABLES = ["profiles", "calendars", "events", "tasks"];
 let db: PGlite;
 
 /** Runs SQL the way Supabase's API does: with the caller's role and user id. */
-async function as<T>(user: string | null, sql: string, params: unknown[] = []) {
+async function as<T>(user: string | null, sql: string, params: unknown[] = [], isDemo = false) {
   return db.transaction(async (tx) => {
     await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [user ?? ""]);
+    await tx.query("select set_config('request.jwt.claims', $1, true)", [
+      JSON.stringify({ is_anonymous: isDemo }),
+    ]);
     await tx.exec(`set local role ${user ? "authenticated" : "anon"}`);
     return (await tx.query<T>(sql, params)).rows;
   });
@@ -25,7 +28,16 @@ beforeAll(async () => {
   await db.exec(`
     create role anon; create role authenticated; create role service_role;
     create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create table auth.users (
+      id uuid primary key, raw_user_meta_data jsonb,
+      is_anonymous boolean not null default false, created_at timestamptz default now()
+    );
+    create function auth.jwt() returns jsonb language sql stable as
+      $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
+    create schema cron;
+    create table cron.job (name text, schedule text, command text);
+    create function cron.schedule(text, text, text) returns void language sql as
+      $$ insert into cron.job values ($1, $2, $3) $$;
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated;
@@ -33,9 +45,11 @@ beforeAll(async () => {
     alter default privileges in schema public grant execute on functions to anon, authenticated;
   `);
   for (const file of readdirSync("supabase/migrations").sort()) {
-    await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+    const sql = readFileSync(`supabase/migrations/${file}`, "utf8");
+    // PGlite has no pg_cron; the stub above records the jobs instead.
+    await db.exec(sql.replace("create extension if not exists pg_cron;", ""));
   }
-  await db.query("insert into auth.users values ($1, '{}'), ($2, '{}')", [ANA, BETO]);
+  await db.query("insert into auth.users (id, raw_user_meta_data) values ($1, '{}'), ($2, '{}')", [ANA, BETO]);
   await as(
     ANA,
     `insert into events (calendar_id, title, start_date, end_date, rrule)
@@ -111,5 +125,34 @@ describe("replace_event_occurrence", () => {
       { title: "Movido", rrule: null, x: "{}" },
       { title: "Secreto", rrule: "FREQ=WEEKLY;INTERVAL=1", x: "{2026-01-12}" },
     ]);
+  });
+});
+
+describe("demo accounts", () => {
+  const fill = "insert into tasks (title) select 'x' from generate_series(1, $1::int)";
+
+  it("limits how much a demo can store, but not a real account", async () => {
+    await expect(as(BETO, fill, [101], true)).rejects.toThrow(/demo limit/);
+    await as(BETO, fill, [100], true);
+    await expect(as(BETO, fill, [1], true)).rejects.toThrow(/demo limit/);
+    await as(BETO, fill, [1]);
+  });
+
+  it("deletes only demos older than a day, with their data", async () => {
+    const demo = (n: number) => `dddddddd-dddd-4ddd-8ddd-dddddddddd0${n}`;
+    await db.query(
+      `insert into auth.users values
+         ($1, '{}', true, now() - interval '25 hours'),
+         ($2, '{}', true, now() - interval '23 hours'),
+         ($3, '{}', false, now() - interval '1 year')`,
+      [demo(1), demo(2), demo(3)],
+    );
+    const { rows } = await db.query<{ command: string }>("select command from cron.job");
+    expect(rows).toHaveLength(1);
+    await db.exec(rows[0].command);
+    const left = await db.query<{ user_id: string }>(
+      "select user_id from calendars where user_id::text like 'dddd%' order by 1",
+    );
+    expect(left.rows.map((r) => r.user_id)).toEqual([demo(2), demo(3)]);
   });
 });

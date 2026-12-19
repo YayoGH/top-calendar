@@ -6,5 +6,9 @@ import { createSupabase } from "@/shared/supabase";
 export async function requireUser() {
   const { data } = await (await createSupabase()).auth.getClaims();
   if (!data) redirect("/login");
-  return { id: data.claims.sub, email: data.claims.email ?? "" };
+  return {
+    id: data.claims.sub,
+    email: data.claims.email ?? "",
+    isDemo: data.claims.is_anonymous === true,
+  };
 }

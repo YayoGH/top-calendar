@@ -21,6 +21,7 @@ const VIEW_LABELS: Record<View, string> = { month: "Mes", week: "Semana", day: "
 
 type Props = {
   email: string;
+  isDemo: boolean;
   view: View;
   date: DateKey | null;
   calendars: Calendar[];
@@ -55,7 +56,7 @@ function step(view: View, date: DateKey, direction: 1 | -1): DateKey {
   return addDays(date, direction * (view === "week" ? 7 : 1));
 }
 
-function Loaded({ email, view, date: requested, calendars, events, upcoming, tasks, timezone }: Props & { timezone: string }) {
+function Loaded({ email, isDemo, view, date: requested, calendars, events, upcoming, tasks, timezone }: Props & { timezone: string }) {
   const router = useRouter();
   const [now, setNow] = useState(() => new Date());
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
@@ -169,8 +170,8 @@ function Loaded({ email, view, date: requested, calendars, events, upcoming, tas
             }}
           />
           <form action={signOut} className="mt-auto grid gap-1 text-sm">
-            <span className="truncate text-muted">{email}</span>
-            <button className="btn">Cerrar sesión</button>
+            <span className="truncate text-muted">{isDemo ? "Demo: se borra a las 24 horas" : email}</span>
+            <button className="btn">{isDemo ? "Salir de la demo" : "Cerrar sesión"}</button>
           </form>
         </aside>
       </div>

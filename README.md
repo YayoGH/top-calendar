@@ -9,13 +9,14 @@ Calendario de eventos y tareas. Next.js, TypeScript y Supabase.
 1. Copia `.env.example` a `.env.local` y rellena la URL y la clave *publishable* de Supabase.
 2. Aplica `supabase/migrations` a tu proyecto.
 3. En Supabase, Authentication > URL Configuration, permite `http://localhost:3000/auth/callback**`.
-4. `npm install` y `npm run dev`.
+4. En Authentication > Sign In / Providers, activa *Anonymous sign-ins* para la demo.
+5. `npm install` y `npm run dev`.
 
 `npm test` no necesita Supabase: prueba las migraciones y el RLS en un Postgres embebido (PGlite).
 
 ## Arquitectura
 
-Monolito modular: `src/modules/{auth,calendar,tasks,notifications}`. Cada módulo se divide en:
+Monolito modular: `src/modules/{auth,calendar,tasks,notifications,demo}`. Cada módulo se divide en:
 
 - `domain`: reglas puras, sin frameworks.
 - `application`: casos de uso y los puertos que necesitan.
@@ -25,6 +26,12 @@ Monolito modular: `src/modules/{auth,calendar,tasks,notifications}`. Cada módul
 ESLint impide que las capas internas importen a las externas. `src/app` compone los módulos.
 
 La seguridad de los datos está en el RLS de Postgres; la app nunca usa `service_role`.
+
+## Demo
+
+"Probar demo" crea un usuario anónimo de Supabase con datos de ejemplo. Cada visitante queda
+aislado por el mismo RLS que las cuentas reales, con un máximo de 100 eventos, 100 tareas y
+10 calendarios. Una tarea de `pg_cron` borra cada hora las demos de más de 24 horas.
 
 ## Avisos
 

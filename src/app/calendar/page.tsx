@@ -35,6 +35,6 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   ]);
 
   return (
-    <Workspace email={user.email} view={view} date={date} calendars={calendars} events={visible} upcoming={upcoming} tasks={tasks} />
+    <Workspace email={user.email} isDemo={user.isDemo} view={view} date={date} calendars={calendars} events={visible} upcoming={upcoming} tasks={tasks} />
   );
 }

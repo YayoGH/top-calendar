@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signIn, signInWithGoogle } from "@/modules/auth/actions";
 import { AuthForm } from "@/modules/auth/ui/auth-form";
+import { DemoButton } from "@/modules/demo/ui/demo-button";
 import { env } from "@/shared/env";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -22,6 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <Link href="/signup">Crear cuenta</Link>
         <Link href="/forgot-password">Olvidé mi contraseña</Link>
       </p>
+      <DemoButton />
     </AuthForm>
   );
 }
