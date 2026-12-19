@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import type { AuthState } from "../actions";
+import { Captcha, captchaRequired } from "./captcha";
 
 type Props = {
   title: string;
@@ -9,6 +10,8 @@ type Props = {
   action: (state: AuthState, form: FormData) => Promise<AuthState>;
   fields: ("email" | "password" | "new-password")[];
   initialError?: string;
+  /** Off for forms used with an open session, which Supabase does not challenge. */
+  captcha?: boolean;
   children?: ReactNode;
 };
 
@@ -23,8 +26,10 @@ const FIELDS = {
   },
 };
 
-export function AuthForm({ title, submitLabel, action, fields, initialError, children }: Props) {
+export function AuthForm({ title, submitLabel, action, fields, initialError, captcha = true, children }: Props) {
   const [state, submit, pending] = useActionState(action, { error: initialError });
+  const [token, setToken] = useState<string | null>(null);
+  const challenged = captcha && captchaRequired();
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-6">
       <p className="text-5xl font-bold tracking-tight">TOP</p>
@@ -39,9 +44,15 @@ export function AuthForm({ title, submitLabel, action, fields, initialError, chi
             </label>
           );
         })}
+        {challenged && (
+          <>
+            <input type="hidden" name="captchaToken" value={token ?? ""} />
+            <Captcha onToken={setToken} attempt={state} />
+          </>
+        )}
         {state.error && <p role="alert" className="text-sm text-now">{state.error}</p>}
         {state.notice && <p role="status" className="text-sm">{state.notice}</p>}
-        <button className="btn-primary" disabled={pending}>
+        <button className="btn-primary" disabled={pending || (challenged && !token)}>
           {submitLabel}
         </button>
       </form>

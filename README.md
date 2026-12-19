@@ -10,6 +10,8 @@ Calendario de eventos y tareas. Next.js, TypeScript y Supabase.
 2. Aplica `supabase/migrations` a tu proyecto.
 3. En Supabase, Authentication > URL Configuration, permite `http://localhost:3000/auth/callback**`.
 4. En Authentication > Sign In / Providers, activa *Anonymous sign-ins* para la demo.
+   Para protegerla con Cloudflare Turnstile, activa el captcha en Attack Protection y define
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Van juntos: con solo uno de los dos, nadie puede entrar.
 5. `npm install` y `npm run dev`.
 
 `npm test` no necesita Supabase: prueba las migraciones y el RLS en un Postgres embebido (PGlite).

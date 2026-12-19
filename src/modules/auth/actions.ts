@@ -11,12 +11,16 @@ export type AuthState = { error?: string; notice?: string };
 const email = z.string().trim().pipe(z.email("Escribe un correo válido."));
 const newPassword = z.string().min(8, "La contraseña necesita al menos 8 caracteres.").max(72);
 
+/** Supabase checks the token; without captcha the form does not send one. */
+const captchaToken = z.string().optional();
+
 const MESSAGES: Record<string, string> = {
   invalid_credentials: "El correo o la contraseña no coinciden.",
   email_not_confirmed: "Confirma tu correo con el enlace que te enviamos.",
   user_already_exists: "Ya hay una cuenta con ese correo. Entra en ella.",
   weak_password: "Elige una contraseña más difícil de adivinar.",
   same_password: "La contraseña nueva debe ser distinta de la anterior.",
+  captcha_failed: "No pudimos comprobar que eres una persona. Inténtalo de nuevo.",
   over_email_send_rate_limit: "Se enviaron demasiados correos. Espera unos minutos.",
   over_request_rate_limit: "Demasiados intentos. Espera unos minutos.",
 };
@@ -29,20 +33,25 @@ function failure(error: { code?: string; message: string }): AuthState {
 
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const input = z
-    .object({ email, password: z.string().min(1, "Escribe tu contraseña.") })
+    .object({ email, password: z.string().min(1, "Escribe tu contraseña."), captchaToken })
     .safeParse(Object.fromEntries(form));
   if (!input.success) return { error: input.error.issues[0].message };
-  const { error } = await (await createSupabase()).auth.signInWithPassword(input.data);
+  const { captchaToken: token, ...credentials } = input.data;
+  const { error } = await (await createSupabase()).auth.signInWithPassword({
+    ...credentials,
+    options: { captchaToken: token },
+  });
   if (error) return failure(error);
   redirect("/calendar");
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
-  const input = z.object({ email, password: newPassword }).safeParse(Object.fromEntries(form));
+  const input = z.object({ email, password: newPassword, captchaToken }).safeParse(Object.fromEntries(form));
   if (!input.success) return { error: input.error.issues[0].message };
+  const { captchaToken: token, ...credentials } = input.data;
   const { data, error } = await (await createSupabase()).auth.signUp({
-    ...input.data,
-    options: { emailRedirectTo: `${env().siteUrl}/auth/callback` },
+    ...credentials,
+    options: { emailRedirectTo: `${env().siteUrl}/auth/callback`, captchaToken: token },
   });
   if (error) return failure(error);
   if (data.session) redirect("/calendar");
@@ -50,10 +59,11 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 }
 
 export async function requestPasswordReset(_: AuthState, form: FormData): Promise<AuthState> {
-  const input = z.object({ email }).safeParse(Object.fromEntries(form));
+  const input = z.object({ email, captchaToken }).safeParse(Object.fromEntries(form));
   if (!input.success) return { error: input.error.issues[0].message };
   const { error } = await (await createSupabase()).auth.resetPasswordForEmail(input.data.email, {
     redirectTo: `${env().siteUrl}/auth/callback?next=/update-password`,
+    captchaToken: input.data.captchaToken,
   });
   if (error) return failure(error);
   return { notice: "Si hay una cuenta con ese correo, recibirás un enlace para cambiar la contraseña." };
