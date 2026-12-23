@@ -22,6 +22,12 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build in that ord
 
 Tests need no Supabase. `tests/demo.test.ts` tests `seedDemo` with mock repositories. `tests/rls.test.ts` applies every file in `supabase/migrations` (sorted) to an embedded Postgres (PGlite), including the demo limits (`TP001`), after stubbing the parts of Supabase they rely on (`anon`/`authenticated` roles, `auth.uid()`, `auth.jwt()`, `auth.users`, and `cron.schedule`, since PGlite has no pg_cron). If a new migration uses another Supabase feature, add a stub there. The `as(user, sql)` helper runs SQL as a given user to check RLS.
 
+## Pull requests
+
+- Merging to `main` deploys to production. Merge a PR only when the user asks for that PR to be merged; opening one is not a request to merge it.
+- Before merging, every check must have passed and the `claude-review` comments must be read: a green `claude-review` only means that it finished. If a check fails or a comment reports a real problem, do not merge; tell the user.
+- Merge with `gh pr merge --squash`. The PR title and description become the commit on `main`, so write them to explain what changes and why, and keep them current.
+
 ## Architecture
 
 Modular monolith: `src/modules/{auth,calendar,tasks,notifications,demo}`, composed by the routes in `src/app`. Each module has layers, and `eslint.config.mjs` enforces the dependency direction:
