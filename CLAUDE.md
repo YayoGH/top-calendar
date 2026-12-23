@@ -20,7 +20,7 @@ npm run build
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build in that order. The build needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set but never contacts Supabase, so placeholders work.
 
-Tests need no Supabase: `tests/rls.test.ts` and `tests/demo.test.ts` apply every file in `supabase/migrations` (sorted) to an embedded Postgres (PGlite), after stubbing the parts of Supabase they rely on (`anon`/`authenticated` roles, `auth.uid()`, `auth.jwt()`, `auth.users`, and `cron.schedule`, since PGlite has no pg_cron). If a new migration uses another Supabase feature, add a stub there. The `as(user, sql)` helper runs SQL as a given user to check RLS.
+Tests need no Supabase. `tests/demo.test.ts` tests `seedDemo` with mock repositories. `tests/rls.test.ts` applies every file in `supabase/migrations` (sorted) to an embedded Postgres (PGlite), including the demo limits (`TP001`), after stubbing the parts of Supabase they rely on (`anon`/`authenticated` roles, `auth.uid()`, `auth.jwt()`, `auth.users`, and `cron.schedule`, since PGlite has no pg_cron). If a new migration uses another Supabase feature, add a stub there. The `as(user, sql)` helper runs SQL as a given user to check RLS.
 
 ## Architecture
 
@@ -55,4 +55,4 @@ Reminders only fire while TOP is open in a browser tab (`notifications/infrastru
 
 ## Setup
 
-Copy `.env.example` to `.env.local`, apply `supabase/migrations` to the Supabase project, allow `http://localhost:3000/auth/callback**` as a redirect URL, and enable anonymous sign-ins for the demo.
+Copy `.env.example` to `.env.local`, apply `supabase/migrations` to the Supabase project, allow `http://localhost:3000/auth/callback**` as a redirect URL (the code builds it as `${SITE_URL}/auth/callback`; `SITE_URL` defaults to `http://localhost:3000`, so set it and allow that URL in deployments), and enable anonymous sign-ins for the demo.
