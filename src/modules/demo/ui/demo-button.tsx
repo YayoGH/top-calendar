@@ -6,7 +6,8 @@ import { startDemoSession } from "@/modules/auth/infrastructure/demo-session";
 import { Captcha, captchaRequired } from "@/modules/auth/ui/captcha";
 import { seedDemoAction } from "../actions";
 
-export function DemoButton() {
+/** `primary` is for pages where the demo is the main action. */
+export function DemoButton({ primary = false }: { primary?: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
@@ -27,8 +28,8 @@ export function DemoButton() {
   }
 
   return (
-    <div className="grid gap-1.5 border-t border-line pt-5">
-      <button className="btn w-full" onClick={open} disabled={pending || (captchaRequired() && !token)}>
+    <div className="grid gap-1.5">
+      <button className={`${primary ? "btn-primary py-2.5" : "btn"} w-full`} onClick={open} disabled={pending || (captchaRequired() && !token)}>
         {pending ? "Preparando la demo…" : "Probar demo"}
       </button>
       <p className="text-sm text-muted">Sin registro. Tendrás un calendario propio con ejemplos durante 24 horas.</p>
