@@ -23,7 +23,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <Link href="/signup">Crear cuenta</Link>
         <Link href="/forgot-password">Olvidé mi contraseña</Link>
       </p>
-      <DemoButton />
+      <div className="border-t border-line pt-5">
+        <DemoButton />
+      </div>
     </AuthForm>
   );
 }

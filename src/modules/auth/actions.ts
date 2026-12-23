@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { env } from "@/shared/env";
 import { createSupabase } from "@/shared/supabase";
-import { requireUser } from "./session";
+import { currentUser, requireUser } from "./session";
 
 export type AuthState = { error?: string; notice?: string };
 
@@ -87,6 +87,8 @@ export async function signInWithGoogle() {
 }
 
 export async function signOut() {
+  const user = await currentUser();
   await (await createSupabase()).auth.signOut({ scope: "local" });
-  redirect("/login");
+  // A demo has no account to sign back in to.
+  redirect(user?.isDemo ? "/" : "/login");
 }
