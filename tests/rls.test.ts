@@ -128,6 +128,28 @@ describe("replace_event_occurrence", () => {
   });
 });
 
+describe("delete_own_account", () => {
+  const CARLA = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const call = "select delete_own_account()";
+
+  it("deletes only the caller, with everything they created", async () => {
+    await db.query("insert into auth.users (id, raw_user_meta_data) values ($1, '{}')", [CARLA]);
+    await as(CARLA, "insert into tasks (title) values ('De Carla')");
+    await as(CARLA, call);
+    for (const table of TABLES) {
+      const owner = table === "profiles" ? "id" : "user_id";
+      const { rows } = await db.query<Record<string, string>>(`select ${owner} as owner from ${table}`);
+      expect(rows.some((row) => row.owner === CARLA)).toBe(false);
+      expect(rows.some((row) => row.owner === ANA)).toBe(true);
+    }
+    await expect(as(CARLA, call)).rejects.toThrow("no account to delete");
+  });
+
+  it("is closed to visitors", async () => {
+    await expect(as(null, call)).rejects.toThrow(/permission denied/);
+  });
+});
+
 describe("demo accounts", () => {
   const fill = "insert into tasks (title) select 'x' from generate_series(1, $1::int)";
 
