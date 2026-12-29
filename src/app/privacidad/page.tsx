@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacidad" };
 const SECTIONS = [
   {
     title: "Qué guarda TOP",
-    text: "Tu correo, tu contraseña cifrada y lo que tú escribes: calendarios, eventos y tareas. En la app solo lo ves tú, aunque quien administra el proyecto tiene acceso técnico a la base de datos. No se vende ni se usa para publicidad.",
+    text: "Tu correo, tu contraseña cifrada, tu apodo (si creas la cuenta con Google, al principio es tu nombre) y lo que tú escribes: calendarios, eventos y tareas. En la app solo lo ves tú, aunque quien administra el proyecto tiene acceso técnico a la base de datos. No se vende ni se usa para publicidad.",
   },
   {
     title: "Quién lo procesa",

@@ -20,7 +20,8 @@ export type View = "month" | "week" | "day";
 const VIEW_LABELS: Record<View, string> = { month: "Mes", week: "Semana", day: "Día" };
 
 type Props = {
-  email: string;
+  /** The nickname, or the email of someone who has not picked one. */
+  userName: string;
   isDemo: boolean;
   view: View;
   date: DateKey | null;
@@ -56,7 +57,7 @@ function step(view: View, date: DateKey, direction: 1 | -1): DateKey {
   return addDays(date, direction * (view === "week" ? 7 : 1));
 }
 
-function Loaded({ email, isDemo, view, date: requested, calendars, events, upcoming, tasks, timezone }: Props & { timezone: string }) {
+function Loaded({ userName, isDemo, view, date: requested, calendars, events, upcoming, tasks, timezone }: Props & { timezone: string }) {
   const router = useRouter();
   const [now, setNow] = useState(() => new Date());
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
@@ -169,9 +170,20 @@ function Loaded({ email, isDemo, view, date: requested, calendars, events, upcom
               setHidden(next);
             }}
           />
-          <form action={signOut} className="mt-auto grid gap-1 text-sm">
-            <span className="truncate text-muted">{isDemo ? "Demo: se borra a las 24 horas" : email}</span>
-            {!isDemo && <Link href="/cuenta" className="text-accent underline">Tu cuenta</Link>}
+          <form action={signOut} className="mt-auto grid gap-2 text-sm">
+            {isDemo ? (
+              <span className="text-muted">Demo: se borra a las 24 horas</span>
+            ) : (
+              <Link href="/cuenta" className="flex items-center gap-2.5 rounded-md border border-line bg-surface p-2 hover:bg-canvas">
+                <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-semibold text-white">
+                  {[...userName][0]?.toUpperCase()}
+                </span>
+                <span className="grid min-w-0">
+                  <span className="truncate font-medium">{userName}</span>
+                  <span className="text-xs text-muted">Tu cuenta</span>
+                </span>
+              </Link>
+            )}
             <button className="btn">{isDemo ? "Salir de la demo" : "Cerrar sesión"}</button>
           </form>
         </aside>

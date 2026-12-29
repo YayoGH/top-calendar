@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { env } from "@/shared/env";
@@ -11,6 +12,8 @@ export type AuthState = { error?: string; notice?: string };
 
 const email = z.string().trim().pipe(z.email("Escribe un correo válido."));
 const newPassword = z.string().min(8, "La contraseña necesita al menos 8 caracteres.").max(72);
+
+const nickname = z.string().trim().max(40, "El apodo puede tener hasta 40 caracteres.");
 
 /** Supabase checks the token; without captcha the form does not send one. */
 const captchaToken = z.string().optional();
@@ -78,6 +81,21 @@ export async function updatePassword(_: AuthState, form: FormData): Promise<Auth
   const { error } = await (await createSupabase()).auth.updateUser(input.data);
   if (error) return failure(error);
   redirect("/calendar");
+}
+
+/** An empty nickname removes it. */
+export async function updateNickname(_: AuthState, form: FormData): Promise<AuthState> {
+  const user = await requireUser();
+  const input = z.object({ nickname }).safeParse(Object.fromEntries(form));
+  if (!input.success) return { error: input.error.issues[0].message };
+  const { error } = await (await createSupabase())
+    .from("profiles")
+    .update({ display_name: input.data.nickname })
+    .eq("id", user.id);
+  if (error) return failure(error);
+  revalidatePath("/calendar");
+  revalidatePath("/cuenta");
+  return { notice: input.data.nickname ? "Apodo guardado." : "Apodo eliminado. Se mostrará tu correo." };
 }
 
 /** The user types their email to confirm. A demo has none: it is deleted by itself after a day. */
