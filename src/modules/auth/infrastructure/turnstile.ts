@@ -7,7 +7,7 @@ type Turnstile = {
       "response-field": false;
       callback: (token: string) => void;
       "expired-callback": () => void;
-      "error-callback": () => void;
+      "error-callback": (code?: string) => void;
     },
   ): string | undefined;
   remove(widgetId: string): void;
@@ -20,6 +20,9 @@ declare global {
 }
 
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
+/** The site key does not allow this address, as in Vercel previews that Cloudflare does not know. */
+export const UNKNOWN_DOMAIN = "110200";
 
 let loading: Promise<Turnstile> | undefined;
 
