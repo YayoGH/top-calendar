@@ -11,7 +11,7 @@ const FEATURES = [
   },
   {
     title: "Mes, semana o día",
-    text: "Arrastra un evento para cambiarlo de hora o de día.",
+    text: "Arrastra un evento para cambiarlo de hora o de día, también con el dedo. Con el teclado, usa Mayús y las flechas.",
   },
   {
     title: "Lo que se repite, una sola vez",
