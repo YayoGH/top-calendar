@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { env } from "@/shared/env";
-import { loadTurnstile } from "../infrastructure/turnstile";
+import { loadTurnstile, UNKNOWN_DOMAIN } from "../infrastructure/turnstile";
 
 export const captchaRequired = () => env().turnstileSiteKey !== undefined;
+
+const BLOCKED = "No se pudo cargar la verificación de seguridad. Desactiva el bloqueador de anuncios y recarga la página.";
+const WRONG_ADDRESS = "La verificación de seguridad no está autorizada en esta dirección. Entra desde la dirección principal de TOP.";
 
 type Props = {
   /** Receives null whenever the previous token can no longer be used. */
@@ -16,7 +19,7 @@ type Props = {
 /** Stays invisible unless Cloudflare needs the visitor to do something. */
 export function Captcha({ onToken, attempt }: Props) {
   const container = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<string>();
   const siteKey = env().turnstileSiteKey;
 
   useEffect(() => {
@@ -31,18 +34,18 @@ export function Captcha({ onToken, attempt }: Props) {
           appearance: "interaction-only",
           "response-field": false,
           callback: (token) => {
-            setFailed(false);
+            setError(undefined);
             onToken(token);
           },
           "expired-callback": () => onToken(null),
-          "error-callback": () => {
-            setFailed(true);
+          "error-callback": (code) => {
+            setError(code === UNKNOWN_DOMAIN ? WRONG_ADDRESS : BLOCKED);
             onToken(null);
           },
         });
         if (id) remove = () => turnstile.remove(id);
       })
-      .catch(() => active && setFailed(true));
+      .catch(() => active && setError(BLOCKED));
     return () => {
       active = false;
       remove?.();
@@ -53,11 +56,7 @@ export function Captcha({ onToken, attempt }: Props) {
   return (
     <>
       <div ref={container} />
-      {failed && (
-        <p role="alert" className="text-sm text-now">
-          No se pudo cargar la verificación de seguridad. Desactiva el bloqueador de anuncios y recarga la página.
-        </p>
-      )}
+      {error && <p role="alert" className="text-sm text-now">{error}</p>}
     </>
   );
 }
