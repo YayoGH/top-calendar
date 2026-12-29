@@ -134,5 +134,11 @@ export function supabaseCalendarRepository(db: Supabase): CalendarRepository {
     async create(draft) {
       await db.from("calendars").insert(draft).throwOnError();
     },
+    async update(id, draft) {
+      await db.from("calendars").update(draft).eq("id", id).throwOnError();
+    },
+    async delete(id) {
+      await db.from("calendars").delete().eq("id", id).throwOnError();
+    },
   };
 }
