@@ -2,6 +2,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import { AppError, type ActionResult } from "./errors";
+import { reportError } from "./report";
 
 /** Raised by limit_demo_rows() in the database. */
 const DEMO_LIMIT = "TP001";
@@ -18,7 +19,7 @@ export async function runMutation(work: () => Promise<void>): Promise<ActionResu
     if (error instanceof Error && "code" in error && error.code === DEMO_LIMIT) {
       return { ok: false, error: "La demo llegó a su límite. Elimina algo o crea una cuenta." };
     }
-    console.error(error);
+    reportError(error);
     return { ok: false, error: "No se pudo guardar el cambio. Inténtalo de nuevo." };
   }
   revalidatePath("/calendar");

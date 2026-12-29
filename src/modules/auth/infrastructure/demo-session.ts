@@ -1,3 +1,4 @@
+import { captureException } from "@sentry/nextjs";
 import { createBrowserClient } from "@supabase/ssr";
 import type { ActionResult } from "@/shared/errors";
 import { env } from "@/shared/env";
@@ -22,5 +23,6 @@ export async function startDemoSession(captchaToken: string | null): Promise<Act
     return { ok: false, error: "No pudimos comprobar que eres una persona. Inténtalo de nuevo." };
   }
   console.error("demo", error.code, error.message);
+  captureException(new Error(`demo: ${error.code ?? "unknown"}`));
   return { ok: false, error: "No se pudo abrir la demo. Inténtalo de nuevo." };
 }

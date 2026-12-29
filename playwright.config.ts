@@ -33,8 +33,9 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabase.key,
       SITE_URL: baseURL,
       GOOGLE_AUTH_ENABLED: "false",
-      // Empty rather than absent, so .env.local cannot turn the captcha on.
+      // Empty rather than absent, so .env.local cannot turn on the captcha or the error reports.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: "",
+      NEXT_PUBLIC_SENTRY_DSN: "",
     },
   },
 });

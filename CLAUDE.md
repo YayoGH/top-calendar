@@ -42,9 +42,10 @@ Modular monolith: `src/modules/{auth,calendar,tasks,notifications,demo}`, compos
 Shared pieces in `src/shared`:
 
 - `supabase.ts`: `createSupabase()` builds a server client that acts as the signed-in user. Security lives entirely in Postgres RLS; the app never uses `service_role`.
-- `action.ts`: `runMutation()` returns an `ActionResult` (`{ ok } | { ok: false, error }`) and revalidates `/calendar`. Only `AppError` messages, the first `ZodError` issue and the demo-limit Postgres error (`TP001`) reach the user; anything else is logged and replaced by a generic message. Throw `AppError` for expected failures the user should read.
+- `action.ts`: `runMutation()` returns an `ActionResult` (`{ ok } | { ok: false, error }`) and revalidates `/calendar`. Only `AppError` messages, the first `ZodError` issue and the demo-limit Postgres error (`TP001`) reach the user; anything else goes through `reportError()` (`report.ts`: log plus Sentry) and is replaced by a generic message. Throw `AppError` for expected failures the user should read.
 - `time.ts`: dates are `DateKey` strings (`YYYY-MM-DD`, compare as strings); weeks start on Monday; timezone conversion through `@date-fns/tz` (`toLocal`, `fromLocal`).
 - `env.ts`: environment variables validated with Zod.
+- `sentry-options.ts`: Sentry is off without `NEXT_PUBLIC_SENTRY_DSN`. Reports must never carry user content: do not put titles, notes or emails in the message of an error you report.
 
 `src/proxy.ts` (Next 16's replacement for middleware) only refreshes the Supabase session cookie; access is enforced by `requireUser()` (`modules/auth/session.ts`, redirects to `/login`) and RLS.
 
