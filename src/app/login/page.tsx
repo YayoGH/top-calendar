@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { signIn, signInWithGoogle } from "@/modules/auth/actions";
 import { AuthForm } from "@/modules/auth/ui/auth-form";
 import { DemoButton } from "@/modules/demo/ui/demo-button";
 import { env } from "@/shared/env";
+
+export const metadata: Metadata = { title: "Entrar" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
