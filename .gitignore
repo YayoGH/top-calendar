@@ -12,6 +12,12 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+
+# supabase cli
+/supabase/.temp/
+/supabase/.branches/
 
 # next.js
 /.next/

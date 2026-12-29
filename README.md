@@ -16,6 +16,9 @@ Calendario de eventos y tareas. Next.js, TypeScript y Supabase.
 
 `npm test` no necesita Supabase: prueba las migraciones y el RLS en un Postgres embebido (PGlite).
 
+`npm run test:e2e` recorre la app en un navegador contra un Supabase local. Necesita Docker y, la primera vez,
+`npx supabase start` y `npx playwright install chromium`.
+
 ## Arquitectura
 
 Monolito modular: `src/modules/{auth,calendar,tasks,notifications,demo}`. Cada módulo se divide en:
