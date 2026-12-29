@@ -114,3 +114,30 @@ test.describe("en un teléfono", () => {
     }
   });
 });
+
+test("renombrar un calendario y eliminar otro con sus eventos", async ({ page }) => {
+  await signUp(page);
+  await openWeek(page, "2027-03-10");
+  // The only calendar cannot be deleted.
+  await page.getByRole("button", { name: "Editar Personal" }).click();
+  await expect(page.getByRole("button", { name: "Eliminar" })).toHaveCount(0);
+  await page.getByLabel("Nombre del calendario").fill("Casa");
+  await page.getByLabel("Color").selectOption({ label: "Rosa" });
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByRole("checkbox", { name: "Casa" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Añadir", exact: true }).click();
+  await page.getByLabel("Nombre del calendario").fill("Trabajo");
+  await page.getByRole("button", { name: "Añadir calendario" }).click();
+  await expect(page.getByRole("checkbox", { name: "Trabajo" })).toBeVisible();
+  await createEvent(page, "En casa");
+  await createEvent(page, "En el trabajo", undefined, "Trabajo");
+  await expect(page.getByRole("button", { name: /En el trabajo/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Editar Trabajo" }).click();
+  await page.getByRole("button", { name: "Eliminar" }).click();
+  await page.getByRole("button", { name: "Eliminar con sus eventos" }).click();
+  await expect(page.getByRole("checkbox", { name: "Trabajo" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /En el trabajo/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /En casa/ })).toBeVisible();
+});

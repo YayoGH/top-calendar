@@ -16,6 +16,8 @@ function fakeRepos() {
       calendars: {
         list: async () => [...calendars],
         create: async (draft) => void calendars.push({ ...draft, id: "22222222-2222-4222-8222-222222222222" }),
+        update: vi.fn(),
+        delete: vi.fn(),
       } satisfies CalendarRepository,
       events: { create: createEvent } as unknown as EventRepository,
       tasks: { create: createTask } as unknown as TaskRepository,
