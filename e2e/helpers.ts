@@ -20,11 +20,12 @@ export const openWeek = (page: Page, date: string) => page.goto(`/calendar?view=
 export const day = (page: Page, date: string) => page.locator(`[data-day="${date}"]`);
 
 /** Creates an event at 9:00 on the date that the calendar shows. */
-export async function createEvent(page: Page, title: string, repeat?: string) {
+export async function createEvent(page: Page, title: string, repeat?: string, calendar?: string) {
   await page.getByRole("button", { name: "Crear evento" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Título").fill(title);
   if (repeat) await dialog.getByLabel("Repetir").selectOption({ label: repeat });
+  if (calendar) await dialog.getByLabel("Calendario").selectOption({ label: calendar });
   await dialog.getByRole("button", { name: "Guardar" }).click();
   await expect(dialog).toBeHidden();
 }

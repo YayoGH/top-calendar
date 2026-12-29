@@ -4,6 +4,9 @@ import type { Calendar, CalendarDraft, CalendarEvent, EventDraft } from "../doma
 export interface CalendarRepository {
   list(): Promise<Calendar[]>;
   create(draft: CalendarDraft): Promise<void>;
+  update(id: string, draft: CalendarDraft): Promise<void>;
+  /** Deletes its events too. */
+  delete(id: string): Promise<void>;
 }
 
 export interface EventRepository {
