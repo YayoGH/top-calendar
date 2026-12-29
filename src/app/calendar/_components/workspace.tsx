@@ -171,6 +171,7 @@ function Loaded({ email, isDemo, view, date: requested, calendars, events, upcom
           />
           <form action={signOut} className="mt-auto grid gap-1 text-sm">
             <span className="truncate text-muted">{isDemo ? "Demo: se borra a las 24 horas" : email}</span>
+            {!isDemo && <Link href="/cuenta" className="text-accent underline">Tu cuenta</Link>}
             <button className="btn">{isDemo ? "Salir de la demo" : "Cerrar sesión"}</button>
           </form>
         </aside>

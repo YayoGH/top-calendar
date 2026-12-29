@@ -80,6 +80,21 @@ export async function updatePassword(_: AuthState, form: FormData): Promise<Auth
   redirect("/calendar");
 }
 
+/** The user types their email to confirm. A demo has none: it is deleted by itself after a day. */
+export async function deleteAccount(_: AuthState, form: FormData): Promise<AuthState> {
+  const user = await requireUser();
+  const typed = z.string().trim().toLowerCase().safeParse(form.get("email"));
+  if (!user.email || typed.data !== user.email.toLowerCase()) {
+    return { error: "Escribe el correo de tu cuenta para confirmar." };
+  }
+  const supabase = await createSupabase();
+  const { error } = await supabase.rpc("delete_own_account");
+  if (error) return failure(error);
+  // Only clears the cookies: the session went with the account.
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/?cuenta=eliminada");
+}
+
 export async function signInWithGoogle() {
   const { data, error } = await (await createSupabase()).auth.signInWithOAuth({
     provider: "google",

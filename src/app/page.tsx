@@ -23,10 +23,14 @@ const FEATURES = [
   },
 ];
 
-export default async function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
   if (await currentUser()) redirect("/calendar");
+  const { cuenta } = await searchParams;
   return (
     <>
+      {cuenta === "eliminada" && (
+        <p role="status" className="bg-ink px-5 py-3 text-white sm:px-10">Tu cuenta y todos sus datos se han eliminado.</p>
+      )}
       <header className="flex items-center gap-2 px-5 py-4 sm:px-10">
         <p className="mr-auto text-3xl font-bold tracking-tight">TOP</p>
         <Link href="/login" className="btn">Entrar</Link>
@@ -57,6 +61,8 @@ export default async function Home() {
       <footer className="px-5 pb-10 text-sm text-muted sm:px-10">
         El código de TOP es público.{" "}
         <a href="https://github.com/YayoGH/top-calendar" className="text-accent underline">Verlo en GitHub</a>
+        {" · "}
+        <Link href="/privacidad" className="text-accent underline">Privacidad</Link>
       </footer>
     </>
   );

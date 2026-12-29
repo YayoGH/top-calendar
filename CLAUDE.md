@@ -47,6 +47,8 @@ Shared pieces in `src/shared`:
 - `env.ts`: environment variables validated with Zod.
 - `sentry-options.ts`: Sentry is off without `NEXT_PUBLIC_SENTRY_DSN`. Reports must never carry user content: do not put titles, notes or emails in the message of an error you report.
 
+Users delete their own account through the `delete_own_account` Postgres function (`security definer`, no arguments, acts on `auth.uid()`). New tables with user data must reference `auth.users` with `on delete cascade`, and `/privacidad` must keep describing what is stored and who processes it.
+
 `src/proxy.ts` (Next 16's replacement for middleware) only refreshes the Supabase session cookie; access is enforced by `requireUser()` (`modules/auth/session.ts`, redirects to `/login`) and RLS.
 
 ### Events and recurrence

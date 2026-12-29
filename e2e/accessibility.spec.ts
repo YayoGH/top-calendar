@@ -9,12 +9,19 @@ async function expectAccessible(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
 }
 
-for (const path of ["/", "/login", "/signup", "/forgot-password"]) {
+for (const path of ["/", "/login", "/signup", "/forgot-password", "/privacidad"]) {
   test(`${path} cumple WCAG AA`, async ({ page }) => {
     await page.goto(path);
     await expectAccessible(page);
   });
 }
+
+test("la página de la cuenta cumple WCAG AA", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/cuenta");
+  await expect(page.getByRole("heading", { name: "Tu cuenta" })).toBeVisible();
+  await expectAccessible(page);
+});
 
 test("el calendario y su diálogo cumplen WCAG AA", async ({ page }) => {
   await signUp(page);
