@@ -39,3 +39,19 @@ aislado por el mismo RLS que las cuentas reales, con un máximo de 100 eventos, 
 
 Solo llegan con TOP abierto en una pestaña. Para añadir correo: otra implementación de
 `Notifier`, ejecutada desde una tarea programada en el servidor, y un dominio verificado.
+
+## Errores
+
+Los fallos inesperados se envían a [Sentry](https://sentry.io) si existe `NEXT_PUBLIC_SENTRY_DSN`; sin
+esa variable, nada sale de la app. Los informes no incluyen títulos, notas, correos ni cookies
+(`src/shared/sentry-options.ts`). Para activarlo:
+
+1. Crea una cuenta en Sentry y, en ella, un proyecto de tipo **Next.js**. Omite el asistente de
+   instalación: el código ya está en el repositorio.
+2. Copia el **DSN** del proyecto (Settings > Projects > tu proyecto > Client Keys).
+3. Ponlo en `.env.local` como `NEXT_PUBLIC_SENTRY_DSN` y reinicia la app.
+4. En Vercel, añade la misma variable en Settings > Environment Variables y vuelve a desplegar:
+   se lee al compilar.
+
+Opcional: con `SENTRY_ORG`, `SENTRY_PROJECT` y `SENTRY_AUTH_TOKEN` en Vercel, Sentry muestra el código
+original en lugar del minificado. El token es secreto: no lo subas al repositorio.

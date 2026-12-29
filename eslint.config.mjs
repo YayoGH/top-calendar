@@ -5,7 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 const forbid = (message, group) => ({
   "no-restricted-imports": ["error", { patterns: [{ group, message }] }],
 });
-const FRAMEWORKS = ["next", "next/*", "react", "react-dom", "@supabase/*", "server-only", "@/shared/supabase", "@/shared/action"];
+const FRAMEWORKS = ["next", "next/*", "react", "react-dom", "@supabase/*", "server-only", "@/shared/supabase", "@/shared/action", "@/shared/report", "@sentry/*"];
 const OUTER = ["**/infrastructure/*", "**/ui/*", "**/actions"];
 
 const eslintConfig = defineConfig([

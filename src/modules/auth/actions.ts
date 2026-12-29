@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { env } from "@/shared/env";
+import { reportError } from "@/shared/report";
 import { createSupabase } from "@/shared/supabase";
 import { currentUser, requireUser } from "./session";
 
@@ -27,7 +28,8 @@ const MESSAGES: Record<string, string> = {
 
 function failure(error: { code?: string; message: string }): AuthState {
   const known = error.code ? MESSAGES[error.code] : undefined;
-  if (!known) console.error("auth", error.code, error.message);
+  // The message can quote the email address, so only the code is reported.
+  if (!known) reportError(new Error(`auth: ${error.code ?? "unknown"}`));
   return { error: known ?? "No se pudo completar. Inténtalo de nuevo." };
 }
 
