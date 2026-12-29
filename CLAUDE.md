@@ -15,10 +15,11 @@ npm run typecheck    # next typegen && tsc --noEmit
 npm test             # vitest run, all of tests/**/*.test.ts
 npx vitest run tests/rls.test.ts          # one file
 npx vitest run -t "name of the test"      # one test by name
+npm run test:e2e     # Playwright; needs Docker and `npx supabase start` first
 npm run build
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build in that order. The build needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set but never contacts Supabase, so placeholders work.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build in that order. A parallel `e2e` job runs Playwright (`e2e/*.spec.ts`) on a production build against a local Supabase, configured in `supabase/config.jsonc`; it never uses the project in `.env.local`. The build needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set but never contacts Supabase, so placeholders work.
 
 Tests need no Supabase. `tests/demo.test.ts` tests `seedDemo` with mock repositories. `tests/rls.test.ts` applies every file in `supabase/migrations` (sorted) to an embedded Postgres (PGlite), including the demo limits (`TP001`), after stubbing the parts of Supabase they rely on (`anon`/`authenticated` roles, `auth.uid()`, `auth.jwt()`, `auth.users`, and `cron.schedule`, since PGlite has no pg_cron). If a new migration uses another Supabase feature, add a stub there. The `as(user, sql)` helper runs SQL as a given user to check RLS.
 
