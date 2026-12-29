@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireUser } from "@/modules/auth/session";
+import { currentNickname, requireUser } from "@/modules/auth/session";
 import {
   supabaseCalendarRepository,
   supabaseEventRepository,
@@ -30,7 +30,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
   const db = await createSupabase();
   const events = supabaseEventRepository(db);
-  const [calendars, visible, upcoming, tasks] = await Promise.all([
+  const [nickname, calendars, visible, upcoming, tasks] = await Promise.all([
+    user.isDemo ? "" : currentNickname(),
     supabaseCalendarRepository(db).list(),
     events.listForRange(from, to),
     events.listForRange(addDays(today, -2), addDays(today, ALERT_DAYS_AHEAD + 1)),
@@ -38,6 +39,6 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   ]);
 
   return (
-    <Workspace email={user.email} isDemo={user.isDemo} view={view} date={date} calendars={calendars} events={visible} upcoming={upcoming} tasks={tasks} />
+    <Workspace userName={nickname || user.email} isDemo={user.isDemo} view={view} date={date} calendars={calendars} events={visible} upcoming={upcoming} tasks={tasks} />
   );
 }

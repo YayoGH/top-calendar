@@ -13,6 +13,14 @@ export async function currentUser() {
   };
 }
 
+/** Empty until the user picks one; accounts created with Google start with the name from there. */
+export async function currentNickname(): Promise<string> {
+  const db = await createSupabase();
+  // RLS only lets users see their own profile.
+  const { data } = await db.from("profiles").select("display_name").maybeSingle().throwOnError();
+  return data?.display_name ?? "";
+}
+
 /** Like currentUser(), but redirects to the login page when there is no session. */
 export async function requireUser() {
   return (await currentUser()) ?? redirect("/login");
