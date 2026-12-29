@@ -97,3 +97,7 @@ esa variable, nada sale de la app. Los informes no incluyen títulos, notas, cor
 
 Opcional: con `SENTRY_ORG`, `SENTRY_PROJECT` y `SENTRY_AUTH_TOKEN` en Vercel, Sentry muestra el código
 original en lugar del minificado. El token es secreto: no lo subas al repositorio.
+
+## Licencia
+
+[MIT](LICENSE).
