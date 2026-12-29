@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { requireUser } from "@/modules/auth/session";
 import {
   supabaseCalendarRepository,
@@ -10,6 +11,8 @@ import { ALERT_DAYS_AHEAD } from "./_components/alerts";
 import { Workspace, type View } from "./_components/workspace";
 
 const VIEWS: View[] = ["month", "week", "day"];
+
+export const metadata: Metadata = { title: "Calendario" };
 
 export default async function CalendarPage({ searchParams }: PageProps<"/calendar">) {
   const user = await requireUser();

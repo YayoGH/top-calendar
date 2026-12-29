@@ -11,7 +11,7 @@ const FEATURES = [
   },
   {
     title: "Mes, semana o día",
-    text: "Arrastra un evento para cambiarlo de hora o de día.",
+    text: "Arrastra un evento para cambiarlo de hora o de día, también con el dedo. Con el teclado, usa Mayús y las flechas.",
   },
   {
     title: "Lo que se repite, una sola vez",
@@ -54,6 +54,10 @@ export default async function Home() {
           ))}
         </section>
       </main>
+      <footer className="px-5 pb-10 text-sm text-muted sm:px-10">
+        El código de TOP es público.{" "}
+        <a href="https://github.com/YayoGH/top-calendar" className="text-accent underline">Verlo en GitHub</a>
+      </footer>
     </>
   );
 }

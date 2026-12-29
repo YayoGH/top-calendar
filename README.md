@@ -25,6 +25,7 @@ Hecho con Next.js 16, React 19, TypeScript, Supabase (Postgres) y Tailwind 4.
 4. En Authentication > Sign In / Providers, activa *Anonymous sign-ins* para la demo.
    Para protegerla con Cloudflare Turnstile, activa el captcha en Attack Protection y define
    `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Van juntos: con solo uno de los dos, nadie puede entrar.
+   Autoriza en Cloudflare cada dominio desde el que se entre, también el de una vista previa de Vercel.
 5. `npm install` y `npm run dev`.
 
 `npm test` no necesita Supabase: prueba las migraciones y el RLS en un Postgres embebido (PGlite).
