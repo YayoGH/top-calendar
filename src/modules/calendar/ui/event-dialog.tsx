@@ -48,7 +48,8 @@ export function EventDialog({ occurrence, when, calendars, timezone, onClose }: 
   function run(work: () => Promise<ActionResult>) {
     startTransition(async () => {
       const result = await work();
-      if (result.ok) onClose();
+      // Closing it, rather than only removing it, gives the focus back to the event.
+      if (result.ok) dialog.current?.close();
       else setError(result.error);
     });
   }
@@ -202,7 +203,7 @@ export function EventDialog({ occurrence, when, calendars, timezone, onClose }: 
               {recurring && scope === "series" ? "Eliminar serie" : "Eliminar"}
             </button>
           )}
-          <button type="button" className="btn ml-auto" onClick={onClose}>Cancelar</button>
+          <button type="button" className="btn ml-auto" onClick={() => dialog.current?.close()}>Cancelar</button>
           <button className="btn-primary" disabled={pending}>Guardar</button>
         </div>
       </form>
